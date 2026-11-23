@@ -3,6 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lab2/util/carousel_slider.dart';
 import 'package:lab2/util/category_button.dart';
 import 'package:lab2/product_detail_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lab2/catalog_page.dart';
+import 'package:lab2/data/product_repository.dart';
+import 'package:lab2/features/catalog/catalog_cubit.dart';
 
 class FirstPage extends StatelessWidget {
   const FirstPage({super.key});
@@ -37,7 +41,40 @@ class FirstPage extends StatelessWidget {
           const SizedBox(width: 10),
         ],
       ),
-      drawer: const Drawer(),
+      drawer: Drawer(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const DrawerHeader(
+                decoration: BoxDecoration(color: Color(0xFFF7F7F7)),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text('GemStore', style: TextStyle(
+                    fontFamily: 'ProductSans',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 26,
+                    color: Color(0xFF202124),
+                  )),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.storefront_outlined),
+                title: const Text('Catalog'),
+                subtitle: const Text('Căutare, filtre și favorite'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => BlocProvider(
+                      create: (_) => CatalogCubit(ProductRepository())..load(),
+                      child: const CatalogPage(),
+                    ),
+                  ));
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(

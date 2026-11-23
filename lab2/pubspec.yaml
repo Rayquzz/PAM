@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.1
   google_fonts: ^6.2.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -55,7 +56,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -85,6 +85,7 @@ flutter:
         - asset: assets/fonts/product-sans-bold.ttf
           weight: 700
   assets:
+    - assets/data/catalog.json
     - assets/icons/menu.svg
     - assets/images/autumn_collection.jpg
     - assets/images/1.png
@@ -103,6 +104,12 @@ flutter:
     - assets/images/14.png
     - assets/images/15.png
     - assets/images/16.png
+    - assets/images/men_overshirt.jpg
+    - assets/images/men_olive_knit.jpg
+    - assets/images/accessory_crossbody_bag.jpg
+    - assets/images/accessory_gold_watch.jpg
+    - assets/images/beauty_skincare_set.jpg
+    - assets/images/beauty_blush_perfume.jpg
 
 
 #    - family: Trajan Pro
