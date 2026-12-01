@@ -1,4 +1,5 @@
 import '../../models/product.dart';
+import '../../domain/entities/catalog_data.dart';
 
 enum CatalogStatus { loading, success, empty, error }
 
@@ -14,6 +15,7 @@ class CatalogState {
     this.sort = ProductSort.recommended,
     this.favoritesOnly = false,
     this.favoriteIds = const {},
+    this.catalogData,
     this.errorMessage,
   });
   final CatalogStatus status;
@@ -24,6 +26,7 @@ class CatalogState {
   final bool favoritesOnly;
   final Set<String> favoriteIds;
   final String? errorMessage;
+  final CatalogData? catalogData;
 
   List<Product> get visibleProducts {
     final q = query.trim().toLowerCase();
@@ -62,6 +65,7 @@ class CatalogState {
     ProductSort? sort,
     bool? favoritesOnly,
     Set<String>? favoriteIds,
+    CatalogData? catalogData,
     String? errorMessage,
   }) => CatalogState(
     status: status ?? this.status,
@@ -72,6 +76,7 @@ class CatalogState {
     sort: sort ?? this.sort,
     favoritesOnly: favoritesOnly ?? this.favoritesOnly,
     favoriteIds: favoriteIds ?? this.favoriteIds,
+    catalogData: catalogData ?? this.catalogData,
     errorMessage: errorMessage,
   );
 }

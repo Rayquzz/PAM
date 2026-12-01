@@ -291,6 +291,8 @@ class _CatalogDetailPageState extends State<CatalogDetailPage> {
                       expanded: showReviews,
                       onTap: () => setState(() => showReviews = !showReviews),
                     ),
+                    if (showReviews && product.ratingBreakdown.isNotEmpty)
+                      _RatingBreakdown(items: product.ratingBreakdown),
                     if (showReviews && product.reviews.isNotEmpty)
                       ...product.reviews.map(
                         (review) => _ReviewTile(review: review),
@@ -306,6 +308,8 @@ class _CatalogDetailPageState extends State<CatalogDetailPage> {
                           ),
                         ),
                       ),
+                    if (showReviews && product.similarProducts.isNotEmpty)
+                      _SimilarProducts(products: product.similarProducts),
                   ],
                 ),
               ),
@@ -435,6 +439,14 @@ class _ReviewTile extends StatelessWidget {
       children: [
         Row(
           children: [
+            if (review.avatarUrl.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: CircleAvatar(
+                  radius: 20,
+                  backgroundImage: NetworkImage(review.avatarUrl),
+                ),
+              ),
             Expanded(
               child: Text(
                 review.author,
@@ -476,5 +488,95 @@ class _ReviewTile extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+class _RatingBreakdown extends StatelessWidget {
+  const _RatingBreakdown({required this.items});
+  final List<RatingBreakdown> items;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Column(
+      children: items
+          .map(
+            (item) => Row(
+              children: [
+                SizedBox(width: 38, child: Text('${item.stars} ★')),
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: item.percentage / 100,
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0xFF559184),
+                    backgroundColor: const Color(0xFFE9EAF0),
+                  ),
+                ),
+                SizedBox(width: 42, child: Text('${item.percentage}%')),
+              ],
+            ),
+          )
+          .toList(),
+    ),
+  );
+}
+
+class _SimilarProducts extends StatelessWidget {
+  const _SimilarProducts({required this.products});
+  final List<Product> products;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 8),
+      const Text(
+        'Produse similare',
+        style: TextStyle(
+          fontFamily: 'ProductSans',
+          fontWeight: FontWeight.w600,
+          fontSize: 18,
+        ),
+      ),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 170,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: products.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return SizedBox(
+              width: 125,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        product.imageAsset,
+                        width: 125,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(product.formattedPrice),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+    ],
   );
 }

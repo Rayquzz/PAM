@@ -23,6 +23,7 @@ class CatalogCubit extends Cubit<CatalogState> {
         products: data.products,
         categories: data.categories,
         favoriteIds: favorites,
+        catalogData: data,
       );
       emit(
         next.copyWith(
@@ -31,11 +32,12 @@ class CatalogCubit extends Cubit<CatalogState> {
               : CatalogStatus.success,
         ),
       );
-    } catch (_) {
+    } catch (error) {
       emit(
         state.copyWith(
           status: CatalogStatus.error,
-          errorMessage: 'Nu am putut încărca produsele din serviciul Web. Verifică internetul și încearcă din nou.',
+          errorMessage:
+              'Nu am putut încărca produsele din serviciul Web. Verifică internetul și încearcă din nou. ($error)',
         ),
       );
     }

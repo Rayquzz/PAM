@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'features/catalog/catalog_cubit.dart';
 import 'features/catalog/catalog_state.dart';
+import 'domain/entities/catalog_data.dart';
 import 'catalog_detail_page.dart';
 import 'widgets/product_card.dart';
 
@@ -44,122 +45,138 @@ class CatalogPage extends StatelessWidget {
     ),
     body: SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Descoperă colecția',
-              style: TextStyle(
-                fontFamily: 'ProductSans',
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-                color: ink,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              onChanged: context.read<CatalogCubit>().search,
-              decoration: InputDecoration(
-                hintText: 'Caută produse',
-                prefixIcon: const Icon(Icons.search, color: muted),
-                filled: true,
-                fillColor: const Color(0xFFF7F7F7),
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            const SizedBox(height: 13),
-            BlocBuilder<CatalogCubit, CatalogState>(
-              builder: (context, state) => SizedBox(
-                height: 42,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: state.categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final category = state.categories[index];
-                    final selected = state.selectedCategory == category;
-                    return ChoiceChip(
-                      label: Text(category),
-                      selected: selected,
-                      onSelected: (_) =>
-                          context.read<CatalogCubit>().selectCategory(category),
-                      selectedColor: ink,
-                      backgroundColor: const Color(0xFFF7F7F7),
-                      side: BorderSide.none,
-                      labelStyle: TextStyle(
-                        fontFamily: 'ProductSans',
-                        color: selected ? Colors.white : ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            BlocBuilder<CatalogCubit, CatalogState>(
-              builder: (context, state) => Row(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    state.favoritesOnly ? 'Favorite' : 'Produse',
-                    style: const TextStyle(
+                  const Text(
+                    'Descoperă colecția',
+                    style: TextStyle(
                       fontFamily: 'ProductSans',
-                      color: muted,
-                      fontSize: 15,
+                      fontSize: 27,
+                      fontWeight: FontWeight.bold,
+                      color: ink,
                     ),
                   ),
-                  const Spacer(),
-                  DropdownButtonHideUnderline(
-                    child: DropdownButton<ProductSort>(
-                      value: state.sort,
-                      borderRadius: BorderRadius.circular(12),
-                      icon: const Icon(Icons.keyboard_arrow_down, size: 20),
-                      style: const TextStyle(
-                        fontFamily: 'ProductSans',
-                        color: ink,
-                        fontSize: 14,
+                  const SizedBox(height: 16),
+                  BlocBuilder<CatalogCubit, CatalogState>(
+                    builder: (context, state) => state.catalogData == null
+                        ? const SizedBox.shrink()
+                        : _FeedSections(data: state.catalogData!),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    onChanged: context.read<CatalogCubit>().search,
+                    decoration: InputDecoration(
+                      hintText: 'Caută produse',
+                      prefixIcon: const Icon(Icons.search, color: muted),
+                      filled: true,
+                      fillColor: const Color(0xFFF7F7F7),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
                       ),
-                      onChanged: (value) {
-                        if (value != null)
-                          context.read<CatalogCubit>().selectSort(value);
-                      },
-                      items: const [
-                        DropdownMenuItem(
-                          value: ProductSort.recommended,
-                          child: Text('Recomandate'),
+                    ),
+                  ),
+                  const SizedBox(height: 13),
+                  BlocBuilder<CatalogCubit, CatalogState>(
+                    builder: (context, state) => SizedBox(
+                      height: 42,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: state.categories.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final category = state.categories[index];
+                          final selected = state.selectedCategory == category;
+                          return ChoiceChip(
+                            label: Text(category),
+                            selected: selected,
+                            onSelected: (_) => context
+                                .read<CatalogCubit>()
+                                .selectCategory(category),
+                            selectedColor: ink,
+                            backgroundColor: const Color(0xFFF7F7F7),
+                            side: BorderSide.none,
+                            labelStyle: TextStyle(
+                              fontFamily: 'ProductSans',
+                              color: selected ? Colors.white : ink,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  BlocBuilder<CatalogCubit, CatalogState>(
+                    builder: (context, state) => Row(
+                      children: [
+                        Text(
+                          state.favoritesOnly ? 'Favorite' : 'Produse',
+                          style: const TextStyle(
+                            fontFamily: 'ProductSans',
+                            color: muted,
+                            fontSize: 15,
+                          ),
                         ),
-                        DropdownMenuItem(
-                          value: ProductSort.priceLowToHigh,
-                          child: Text('Preț crescător'),
-                        ),
-                        DropdownMenuItem(
-                          value: ProductSort.priceHighToLow,
-                          child: Text('Preț descrescător'),
-                        ),
-                        DropdownMenuItem(
-                          value: ProductSort.name,
-                          child: Text('Denumire'),
+                        const Spacer(),
+                        DropdownButtonHideUnderline(
+                          child: DropdownButton<ProductSort>(
+                            value: state.sort,
+                            borderRadius: BorderRadius.circular(12),
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down,
+                              size: 20,
+                            ),
+                            style: const TextStyle(
+                              fontFamily: 'ProductSans',
+                              color: ink,
+                              fontSize: 14,
+                            ),
+                            onChanged: (value) {
+                              if (value != null)
+                                context.read<CatalogCubit>().selectSort(value);
+                            },
+                            items: const [
+                              DropdownMenuItem(
+                                value: ProductSort.recommended,
+                                child: Text('Recomandate'),
+                              ),
+                              DropdownMenuItem(
+                                value: ProductSort.priceLowToHigh,
+                                child: Text('Preț crescător'),
+                              ),
+                              DropdownMenuItem(
+                                value: ProductSort.priceHighToLow,
+                                child: Text('Preț descrescător'),
+                              ),
+                              DropdownMenuItem(
+                                value: ProductSort.name,
+                                child: Text('Denumire'),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 14),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: BlocBuilder<CatalogCubit, CatalogState>(
-                builder: (context, state) => _CatalogContent(state: state),
-              ),
+          ),
+          SliverToBoxAdapter(
+            child: BlocBuilder<CatalogCubit, CatalogState>(
+              builder: (context, state) => _CatalogContent(state: state),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -202,10 +219,12 @@ class _CatalogContent extends StatelessWidget {
         );
       case CatalogStatus.success:
         return GridView.builder(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 14,
+            crossAxisSpacing: 16,
             mainAxisSpacing: 18,
             childAspectRatio: .59,
           ),
@@ -271,6 +290,101 @@ class _MessageState extends StatelessWidget {
             ),
           ),
           if (action != null) ...[const SizedBox(height: 14), action!],
+        ],
+      ),
+    ),
+  );
+}
+
+class _FeedSections extends StatelessWidget {
+  const _FeedSections({required this.data});
+  final CatalogData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final promos = <CatalogPromo>[
+      data.heroBanner,
+      data.newCollection,
+      ...data.topCollections,
+      ...data.categoryPromos,
+    ].where((promo) => promo.imageUrl.isNotEmpty).toList();
+    return SizedBox(
+      height: 170,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: promos.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (_, index) => SizedBox(
+          width: 280,
+          child: _PromoCard(promo: promos[index], height: 170),
+        ),
+      ),
+    );
+  }
+}
+
+class _PromoCard extends StatelessWidget {
+  const _PromoCard({required this.promo, required this.height});
+  final CatalogPromo promo;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            promo.imageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: Color(0xFFEFEFEF)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: .65),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (promo.label.isNotEmpty)
+                  Text(
+                    promo.label,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontFamily: 'ProductSans',
+                      fontSize: 12,
+                    ),
+                  ),
+                Text(
+                  promo.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'ProductSans',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     ),

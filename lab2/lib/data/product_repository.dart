@@ -39,12 +39,30 @@ class ProductRepository implements CatalogRepository {
         ),
       );
     }
-    return CatalogData(products: products, categories: ['All', ...categories]);
+    return CatalogData(
+      products: products,
+      categories: ['All', ...categories],
+      storeName: feed['storeName'] as String? ?? 'GemStore',
+      heroBanner: CatalogPromo.fromJson(
+        (feed['heroBanner'] as Map<String, dynamic>?) ?? const {},
+      ),
+      newCollection: CatalogPromo.fromJson(
+        (feed['newCollection'] as Map<String, dynamic>?) ?? const {},
+      ),
+      topCollections: _promos(feed['topCollections']),
+      categoryPromos: _promos(feed['categoryPromos']),
+    );
   }
 
   static List<Map<String, dynamic>> _maps(dynamic value) => value is List
       ? value.whereType<Map<String, dynamic>>().toList()
       : const [];
+
+  static List<CatalogPromo> _promos(dynamic value) =>
+      _maps(value)
+          .map(CatalogPromo.fromJson)
+          .where((promo) => promo.imageUrl.isNotEmpty)
+          .toList();
 
   static List<String> _stringList(dynamic value, {required String fallback}) {
     final values = value is List

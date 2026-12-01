@@ -25,18 +25,33 @@ class ProductReview {
     required this.text,
     required this.rating,
     required this.createdAtLabel,
+    required this.avatarUrl,
   });
   final String author;
   final String text;
   final double rating;
   final String createdAtLabel;
+  final String avatarUrl;
 
   factory ProductReview.fromJson(Map<String, dynamic> json) => ProductReview(
     author: json['author'] as String? ?? 'Client',
     text: json['text'] as String? ?? '',
     rating: (json['rating'] as num?)?.toDouble() ?? 0,
     createdAtLabel: json['createdAtLabel'] as String? ?? '',
+    avatarUrl: json['avatarUrl'] as String? ?? '',
   );
+}
+
+class RatingBreakdown {
+  const RatingBreakdown({required this.stars, required this.percentage});
+  final int stars;
+  final int percentage;
+
+  factory RatingBreakdown.fromJson(Map<String, dynamic> json) =>
+      RatingBreakdown(
+        stars: (json['stars'] as num?)?.toInt() ?? 0,
+        percentage: (json['percentage'] as num?)?.toInt() ?? 0,
+      );
 }
 
 class Product {
@@ -58,6 +73,8 @@ class Product {
     this.selectedSize = 'L',
     this.isFavorite = false,
     this.reviews = const [],
+    this.ratingBreakdown = const [],
+    this.similarProducts = const [],
     this.galleryAssets = const [],
   });
 
@@ -71,6 +88,8 @@ class Product {
   final String selectedSize;
   final bool isFavorite;
   final List<ProductReview> reviews;
+  final List<RatingBreakdown> ratingBreakdown;
+  final List<Product> similarProducts;
   final List<String> galleryAssets;
 
   factory Product.fromJson(
@@ -88,6 +107,8 @@ class Product {
         data['sizeAvailability'] as Map<String, dynamic>? ?? {};
     final reviewJson = data['reviews'] as List<dynamic>? ?? const [];
     final actions = data['actions'] as Map<String, dynamic>? ?? const {};
+    final breakdownJson = data['ratingBreakdown'] as List<dynamic>? ?? const [];
+    final similarJson = data['similarProducts'] as List<dynamic>? ?? const [];
     return Product(
       id: data['id'] as String? ?? '',
       name: data['name'] as String? ?? 'Product',
@@ -116,6 +137,17 @@ class Product {
       reviews: reviewJson
           .map((item) => ProductReview.fromJson(item as Map<String, dynamic>))
           .toList(),
+      ratingBreakdown: breakdownJson
+          .map((item) => RatingBreakdown.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      similarProducts: similarJson.map((item) {
+        final similar = item as Map<String, dynamic>;
+        return Product.fromJson(
+          similar,
+          imageAsset: similar['imageUrl'] as String? ?? imageAsset,
+          category: category,
+        );
+      }).toList(),
       galleryAssets: galleryAssets,
     );
   }
