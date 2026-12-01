@@ -54,9 +54,9 @@ class _CatalogDetailPageState extends State<CatalogDetailPage> {
                   children: [
                     ColoredBox(
                       color: const Color(0xFFFFFCFB),
-                      child: Image.asset(
-                        gallery[imageIndex.clamp(0, gallery.length - 1)],
-                        fit: BoxFit.contain,
+                      child: _ProductImage(
+                        source:
+                            gallery[imageIndex.clamp(0, gallery.length - 1)],
                       ),
                     ),
                     Positioned(
@@ -352,6 +352,16 @@ class _CatalogDetailPageState extends State<CatalogDetailPage> {
       ),
     );
   }
+}
+
+class _ProductImage extends StatelessWidget {
+  const _ProductImage({required this.source});
+  final String source;
+
+  @override
+  Widget build(BuildContext context) => source.startsWith('http')
+      ? Image.network(source, fit: BoxFit.contain)
+      : Image.asset(source, fit: BoxFit.contain);
 }
 
 class _CircleButton extends StatelessWidget {

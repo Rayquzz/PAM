@@ -31,7 +31,9 @@ class ProductCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   child: ColoredBox(
                     color: const Color(0xFFF6F4F3),
-                    child: Image.asset(product.imageAsset, fit: BoxFit.cover),
+                    child: product.imageAsset.startsWith('http')
+                        ? Image.network(product.imageAsset, fit: BoxFit.cover)
+                        : Image.asset(product.imageAsset, fit: BoxFit.cover),
                   ),
                 ),
                 Positioned(

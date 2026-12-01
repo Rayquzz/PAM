@@ -31,6 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  http: ^1.5.0
   google_fonts: ^6.2.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -85,7 +86,6 @@ flutter:
         - asset: assets/fonts/product-sans-bold.ttf
           weight: 700
   assets:
-    - assets/data/catalog.json
     - assets/icons/menu.svg
     - assets/images/autumn_collection.jpg
     - assets/images/1.png

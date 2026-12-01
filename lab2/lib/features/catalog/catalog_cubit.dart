@@ -1,16 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/product_repository.dart';
+import '../../domain/usecases/load_catalog.dart';
 import 'catalog_state.dart';
 
 class CatalogCubit extends Cubit<CatalogState> {
-  CatalogCubit(this._repository) : super(const CatalogState());
-  final ProductRepository _repository;
+  CatalogCubit(ProductRepository repository)
+    : _loadCatalog = LoadCatalog(repository),
+      super(const CatalogState());
+  final LoadCatalog _loadCatalog;
 
   Future<void> load() async {
     emit(state.copyWith(status: CatalogStatus.loading));
     try {
-      final data = await _repository.loadCatalog();
+      final data = await _loadCatalog();
       final favorites = data.products
           .where((p) => p.isFavorite)
           .map((p) => p.id)
@@ -32,7 +35,7 @@ class CatalogCubit extends Cubit<CatalogState> {
       emit(
         state.copyWith(
           status: CatalogStatus.error,
-          errorMessage: 'Nu am putut încărca produsele. Verifică fișierul JSON și încearcă din nou.',
+          errorMessage: 'Nu am putut încărca produsele din serviciul Web. Verifică internetul și încearcă din nou.',
         ),
       );
     }

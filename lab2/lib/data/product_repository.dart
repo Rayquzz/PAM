@@ -1,33 +1,32 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
-
+import 'datasources/catalog_api.dart';
+import '../domain/entities/catalog_data.dart';
+import '../domain/repositories/catalog_repository.dart';
 import '../models/product.dart';
 
-class ProductRepository {
+class ProductRepository implements CatalogRepository {
+  ProductRepository({CatalogApi? api}) : _api = api ?? CatalogApi();
+  final CatalogApi _api;
+
+  @override
   Future<CatalogData> loadCatalog() async {
-    final contents = await rootBundle.loadString('assets/data/catalog.json');
-    final root = jsonDecode(contents) as Map<String, dynamic>;
-    final home = root['homePage'] as Map<String, dynamic>;
-    final categories = (home['categories'] as List<dynamic>? ?? const [])
+    final feed = await _api.getFeed();
+    final details = await _api.getDetails();
+    final categories = (feed['categories'] as List<dynamic>? ?? const [])
         .map((item) => (item as Map<String, dynamic>)['name'] as String? ?? '')
         .where((name) => name.isNotEmpty)
         .toList();
-    final detailProduct =
-        (root['productPage'] as Map<String, dynamic>?)?['product']
-            as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final detailProduct = details['product'] as Map<String, dynamic>? ?? {};
     final detailId = detailProduct['id'] as String?;
     final source = <Map<String, dynamic>>[
-      ..._maps(home['featureProducts']),
-      ..._maps(home['categoryProducts']),
+      ..._maps(feed['featureProducts']),
+      ..._maps(feed['recommended']),
     ];
     final seen = <String>{};
     final products = <Product>[];
     for (final item in source) {
       final id = item['id'] as String? ?? '';
       if (id.isEmpty || !seen.add(id)) continue;
-      final image = item['imageAsset'] as String? ?? _imageFor(id);
+      final image = item['imageUrl'] as String? ?? _imageFor(id);
       products.add(
         Product.fromJson(
           item,
@@ -35,7 +34,7 @@ class ProductRepository {
           category: item['category'] as String? ?? 'Women',
           detail: id == detailId ? detailProduct : null,
           galleryAssets: id == detailId
-              ? const ['assets/images/11.png']
+              ? _stringList(detailProduct['galleryImageUrls'], fallback: image)
               : [image],
         ),
       );
@@ -47,6 +46,13 @@ class ProductRepository {
       ? value.whereType<Map<String, dynamic>>().toList()
       : const [];
 
+  static List<String> _stringList(dynamic value, {required String fallback}) {
+    final values = value is List
+        ? value.whereType<String>().toList()
+        : <String>[];
+    return values.isEmpty ? [fallback] : values;
+  }
+
   static String _imageFor(String id) =>
       const {
         'p001': 'assets/images/1.png',
@@ -54,10 +60,4 @@ class ProductRepository {
         'p003': 'assets/images/3.png',
       }[id] ??
       'assets/images/1.png';
-}
-
-class CatalogData {
-  const CatalogData({required this.products, required this.categories});
-  final List<Product> products;
-  final List<String> categories;
 }
